@@ -40,14 +40,10 @@ if __name__ == "__main__":
 
     #Open input image
     in_img = Image.open(in_filename).convert(mode)
-    # if grey:
-    #     in_img = in_img.convert("L")
+    # in_img.show()
+    # input()
     
     img_array = np.asarray(in_img)
-
-    # print(type(img_array[50][50].tolist()))
-    # print(img_array[50][50].tolist())
-    # exit()
 
     split_bits = []
 
@@ -69,26 +65,31 @@ if __name__ == "__main__":
     print("Splitting " + in_filename + " to bit planes: row " + str(in_img.height) + " / " + str(in_img.height) + lotta_spaces)
     print("Finished splitting")
 
+    # print(split_bits[1060][1800])
+    # print(split_bits[1070][1770])
+    # print(split_bits[1070][1690])
+    # exit()
+
     #Generate and save a new image for each plane
     for i in range(num_planes):
         print("Saving plane images: " + str(i) + " / " + str(num_planes) + lotta_spaces, end="\r")
         #plane_img = np.asarray(Image.new(mode=mode, size=(in_img.width, in_img.height)))
         if grey:
-            plane_img = np.zeros((in_img.height, in_img.width))
+            plane_img = np.full((in_img.height, in_img.width), False)
         else:
             plane_img = np.zeros((in_img.height, in_img.width, 3))
 
         for m in range(in_img.height):
             for n in range(in_img.width):
                 if grey:
-                    plane_img[m][n] = int(split_bits[m][n][i])
+                    plane_img[m][n] = bool(int(split_bits[m][n][i]))
                 else:
                     pixel = split_bits[m][n]
                     for b in range(3):
                         plane_img[m][n][b] = int(pixel[b][i]) * 255
 
 
-        Image.fromarray(plane_img, mode=mode).save("plane" + str(i) + ".jpg")
+        Image.fromarray(plane_img).save("plane" + str(i) + ".jpg")
 
     print("Saving plane images: " + str(num_planes) + " / " + str(num_planes) + lotta_spaces)
     print("Finished generating planes")
