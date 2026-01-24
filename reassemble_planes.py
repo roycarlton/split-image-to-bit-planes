@@ -55,3 +55,20 @@ if __name__ == "__main__":
         print("\nFinished combining planes")
 
         Image.fromarray(out_img).save(out_filename)
+
+
+    #Combine RGB planes into RGB image
+    else:
+        out_img = np.zeros([height, width, 3], dtype=np.uint8)
+        for i in range(num_planes):
+            print("Combining planes: " + str(i+1) + " / " + str(num_planes) + lotta_spaces, end="\r")
+            plane_img = np.asarray(Image.open(plane_name + str(i) + ".png").convert(mode))
+
+            for m in range(height):
+                for n in range(width):
+                    for c in range(3):
+                        out_img[m][n][c] += (plane_img[m][n][c]//225) * (2**(7-i))
+
+        print("\nFinished combining planes")
+
+        Image.fromarray(out_img).save(out_filename)
