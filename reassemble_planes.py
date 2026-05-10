@@ -31,13 +31,24 @@ if __name__ == "__main__":
     #Check all plane images exist
     for i in range(num_planes):
         if not(os.path.isfile(plane_name + str(i) + ".png")):
-               print("\n" + plane_name + str(i) + ".png does not exist!")
-               print("All plane images to be reassembled must have filenames 'plane0.png' to 'plane7.png'\n")
+            print("\n" + plane_name + str(i) + ".png does not exist!")
+            print("All plane images to be reassembled must have filenames 'plane0.png' to 'plane7.png'\n")
+            exit()
 
     #Get height and width of planes
     plane_img = Image.open("plane0.png")
     height = plane_img.height
     width = plane_img.width
+
+    #Check all plane images are the same size
+    plane_imgs = []
+    for i in range(num_planes):
+        temp_plane_img = Image.open(plane_name + str(i) + ".png")
+        if (temp_plane_img.height != height or temp_plane_img.width != width):
+            print("\nAll frame images must be the same size!")
+            exit()
+        else:
+            plane_imgs.append(np.asarray(temp_plane_img.convert(mode)))
 
     print()
 
@@ -46,11 +57,10 @@ if __name__ == "__main__":
         out_img = np.zeros([height, width], dtype=np.uint8)
         for i in range(num_planes):
             print("Combining planes: " + str(i+1) + " / " + str(num_planes) + lotta_spaces, end="\r")
-            plane_img = np.asarray(Image.open(plane_name + str(i) + ".png").convert(mode))
             
             for m in range(height):
                 for n in range(width):
-                    out_img[m][n] += int(plane_img[m][n]) * (2**(7-i))
+                    out_img[m][n] += int(plane_imgs[i][m][n]) * (2**(7-i))
 
         print("\nFinished combining planes")
 
@@ -62,12 +72,11 @@ if __name__ == "__main__":
         out_img = np.zeros([height, width, 3], dtype=np.uint8)
         for i in range(num_planes):
             print("Combining planes: " + str(i+1) + " / " + str(num_planes) + lotta_spaces, end="\r")
-            plane_img = np.asarray(Image.open(plane_name + str(i) + ".png").convert(mode))
 
             for m in range(height):
                 for n in range(width):
                     for c in range(3):
-                        out_img[m][n][c] += (plane_img[m][n][c]//225) * (2**(7-i))
+                        out_img[m][n][c] += (plane_imgs[i][m][n][c]//255) * (2**(7-i))
 
         print("\nFinished combining planes")
 
